@@ -1,0 +1,40 @@
+spring:
+  ai:
+    dashscope:
+      api-key: sk-c1f184f1c0df4b1ab12ecfe53a916c32
+      chat:
+        options:
+          enable-search: true
+          max-tokens: 1024
+          temperature: 0.7
+          top-p: 0.9
+          model: qwen-max
+
+  # 4. Log4j2相关配置（核心）
+  logging:
+    # 关闭Spring Boot默认的日志系统（避免和Log4j2冲突）
+    config: classpath:log4j2.xml  # 指定Log4j2配置文件位置（若用yml则写log4j2.yml）
+    level:
+      # 自定义包的日志级别（可覆盖log4j2.xml中的配置，优先级更高）
+      com.learn: DEBUG  # 你的业务代码包
+
+    # 数据库连接配置
+  datasource:
+    # 连接URL：jdbc:postgresql://<主机IP>:<端口>/<数据库名>
+    url: jdbc:postgresql://localhost:5432/ai_chat_db
+    # 数据库用户名
+    username: postgres
+    # 数据库密码
+    password: mysecretpassword
+    # PostgreSQL驱动类（Spring Boot 3.x可省略，会自动检测）
+    driver-class-name: org.postgresql.Driver
+    # 连接池配置（Spring Boot默认使用HikariCP，推荐自定义参数）
+    hikari:
+      # 最大连接数
+      maximum-pool-size: 10
+      # 最小空闲连接数
+      minimum-idle: 2
+      # 连接超时时间（毫秒）
+      connection-timeout: 30000
+      # 连接存活时间（毫秒）
+      idle-timeout: 600000

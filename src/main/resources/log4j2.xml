@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO" monitorInterval="30">
+    <!-- 全局参数配置 -->
+    <Properties>
+        <!-- 日志输出目录（默认项目根目录下的logs文件夹） -->
+        <Property name="LOG_HOME">./logs</Property>
+        <!-- 日志文件名称 -->
+        <Property name="LOG_NAME">mineai</Property>
+        <!-- 日志编码 -->
+        <Property name="LOG_CHARSET">UTF-8</Property>
+        <!-- 日志格式：包含时间、线程、级别、类名、消息 -->
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] [%c{1}] %-5level - %msg%n</Property>
+    </Properties>
+
+    <!-- 日志输出源（Appenders） -->
+    <Appenders>
+        <!-- 控制台输出（Console） -->
+        <Console name="ConsoleAppender" target="SYSTEM_OUT">
+            <!-- 日志格式 -->
+            <PatternLayout pattern="${LOG_PATTERN}" charset="${LOG_CHARSET}"/>
+            <!-- 过滤级别：只输出INFO及以上级别 -->
+            <ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="DENY"/>
+        </Console>
+
+        <!-- 文件输出（滚动文件，按大小和时间分割） -->
+        <RollingFile name="FileAppender"
+                     fileName="${LOG_HOME}/${LOG_NAME}.log"
+                     filePattern="${LOG_HOME}/${LOG_NAME}-%d{yyyy-MM-dd}-%i.log">
+            <!-- 日志格式 -->
+            <PatternLayout pattern="${LOG_PATTERN}" charset="${LOG_CHARSET}"/>
+            <!-- 滚动策略：按大小分割（每个文件100MB），最多保留30个文件，按时间清理 -->
+            <Policies>
+                <SizeBasedTriggeringPolicy size="100MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <!-- 保留策略：最多保留30个文件 -->
+            <DefaultRolloverStrategy max="30"/>
+            <!-- 过滤级别：输出DEBUG及以上级别 -->
+            <ThresholdFilter level="DEBUG" onMatch="ACCEPT" onMismatch="DENY"/>
+        </RollingFile>
+
+        <!-- 错误日志单独输出 -->
+        <RollingFile name="ErrorFileAppender"
+                     fileName="${LOG_HOME}/${LOG_NAME}-error.log"
+                     filePattern="${LOG_HOME}/${LOG_NAME}-error-%d{yyyy-MM-dd}-%i.log">
+            <PatternLayout pattern="${LOG_PATTERN}" charset="${LOG_CHARSET}"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="50MB"/>
+                <TimeBasedTriggeringPolicy interval="1"/>
+            </Policies>
+            <DefaultRolloverStrategy max="20"/>
+            <!-- 只输出ERROR及以上级别 -->
+            <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+        </RollingFile>
+    </Appenders>
+
+    <!-- 日志记录器（Loggers） -->
+    <Loggers>
+        <!-- 根日志器：默认输出到控制台和文件 -->
+        <Root level="INFO">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+            <AppenderRef ref="ErrorFileAppender"/>
+        </Root>
+
+        <!-- 自定义包的日志级别：比如你的业务代码包，设置为DEBUG便于调试 -->
+        <Logger name="com.learn" level="DEBUG" additivity="false">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+        </Logger>
+
+        <!-- Spring框架日志：降低级别，避免过多日志 -->
+        <Logger name="org.springframework" level="WARN" additivity="false">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+        </Logger>
+
+        <!-- MyBatis/PostgreSQL日志：按需设置级别 -->
+        <Logger name="org.postgresql" level="WARN" additivity="false">
+            <AppenderRef ref="ConsoleAppender"/>
+        </Logger>
+
+        <!-- Spring AI日志：便于调试AI相关逻辑 -->
+        <Logger name="org.springframework.ai" level="DEBUG" additivity="false">
+            <AppenderRef ref="ConsoleAppender"/>
+            <AppenderRef ref="FileAppender"/>
+        </Logger>
+    </Loggers>
+</Configuration>
